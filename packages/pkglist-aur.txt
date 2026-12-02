@@ -10,8 +10,12 @@ caelestia-firefox-theme
 caelestia-shell
 darkly-bin
 equibop-bin
+ffuf-bin
+imhex-bin
+nuclei-bin
 papirus-folders
 pwvucontrol
+python-oletools
 qtengine
 quickshell-git
 sddm-astronaut-theme
