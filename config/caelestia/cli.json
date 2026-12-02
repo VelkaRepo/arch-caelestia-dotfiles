@@ -1,0 +1,5 @@
+{
+  "wallpaper": {
+    "postHook": "/home/dion/.config/caelestia/scripts/wallpaper-theme-hook.py"
+  }
+}

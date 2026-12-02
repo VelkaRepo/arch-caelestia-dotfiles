@@ -1,0 +1,24 @@
+{
+    "appearance": {
+        "font": {
+            "scale": 0.78
+        }
+    },
+    "border": {
+        "thickness": 8
+    },
+    "launcher": {
+        "useFuzzy": {
+            "wallpapers": false
+        }
+    },
+    "services": {
+        "dataUnits": "Decimal",
+        "sensorUnits": "Celsius",
+        "weatherLocation": "Kebon Jeruk",
+        "weatherUnits": "Celsius"
+    },
+    "sidebar": {
+        "dragThreshold": 80
+    }
+}

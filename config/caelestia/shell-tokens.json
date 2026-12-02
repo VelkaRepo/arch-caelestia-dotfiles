@@ -1,0 +1,95 @@
+{
+    "appearance": {
+        "padding": {
+            "extraLarge": 20,
+            "extraSmall": 3,
+            "large": 12,
+            "medium": 9,
+            "small": 6
+        },
+        "spacing": {
+            "extraLarge": 20,
+            "extraSmall": 3,
+            "large": 12,
+            "medium": 9,
+            "small": 6
+        }
+    },
+    "sizes": {
+        "bar": {
+            "audioWidth": 240,
+            "batteryWidth": 195,
+            "innerWidth": 28,
+            "kbLayoutWidth": 240,
+            "networkWidth": 240,
+            "trayMenuWidth": 225,
+            "windowPreviewSize": 270
+        },
+        "dashboard": {
+            "dateTimeWidth": 80,
+            "logoSize": 22,
+            "mediaCoverArtSize": 135,
+            "mediaProgressThickness": 4,
+            "mediaSectionWidth": 205,
+            "mediaTabHeight": 230,
+            "mediaTabWidth": 680,
+            "mediaWidth": 145,
+            "perfBattHeight": 120,
+            "perfBattWidth": 110,
+            "perfBattWidthSingle": 280,
+            "perfHeroCardWidth": 280,
+            "perfNetworkCardHeight": 155,
+            "perfNetworkCardWidth": 275,
+            "perfPlaceholderWidth": 500,
+            "perfStorageTextWidth": 120,
+            "perfUsageShapeSize": 72,
+            "resourceProgressThickness": 4,
+            "uptimeSize": 22,
+            "userWidth": 275,
+            "weatherWidth": 195
+        },
+        "launcher": {
+            "itemHeight": 45,
+            "itemWidth": 460,
+            "wallpaperHeight": 155,
+            "wallpaperWidth": 215
+        },
+        "nexus": {
+            "maxContentWidth": 620,
+            "maxDialogHeight": 480,
+            "maxDialogWidth": 320,
+            "maxNavWidth": 450,
+            "maxPopupHeight": 600,
+            "minHeight": 400,
+            "minPopupHeight": 160,
+            "minWidth": 620,
+            "networkShowEthDetailWidth": 480,
+            "networkShowVpnDetailWidth": 480,
+            "popupWidth": 240,
+            "smallTextFieldWidth": 80,
+            "textFieldWidth": 200
+        },
+        "notifs": {
+            "badge": 16,
+            "image": 34,
+            "width": 330
+        },
+        "osd": {
+            "sliderHeight": 115,
+            "sliderWidth": 24
+        },
+        "session": {
+            "button": 62
+        },
+        "sidebar": {
+            "width": 330
+        },
+        "utilities": {
+            "toastWidth": 330,
+            "width": 330
+        },
+        "winfo": {
+            "detailsWidth": 380
+        }
+    }
+}
