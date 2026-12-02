@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import Caelestia.Config
 import Caelestia.I18n
 import qs.components
@@ -13,6 +14,60 @@ Item {
     id: root
 
     required property ListModel shelfModel
+
+    Process {
+        id: actionProc
+    }
+
+    function runAction(cmd: list<string>): void {
+        actionProc.exec(cmd);
+    }
+
+    function urlToPath(rawUrl: string): string {
+        const stripped = rawUrl.startsWith("file://") ? rawUrl.slice(7) : rawUrl;
+        try {
+            return decodeURIComponent(stripped);
+        } catch (e) {
+            return stripped;
+        }
+    }
+
+    function getFileCategory(fileName: string): string {
+        const dot = fileName.lastIndexOf(".");
+        const ext = dot > 0 ? fileName.slice(dot).toLowerCase() : "";
+        if ([".png", ".jpg", ".jpeg", ".webp", ".gif"].includes(ext))
+            return "image";
+        if ([".zip", ".tar", ".gz", ".xz", ".7z", ".rar"].includes(ext))
+            return "archive";
+        if ([".txt", ".log", ".md", ".json", ".yaml", ".yml", ".toml", ".py", ".rs", ".lua", ".qml", ".sh", ".fish", ".csv"].includes(ext))
+            return "text";
+        return "other";
+    }
+
+    function getActionsForFile(fileName: string, rawUrl: string): var {
+        const filePath = urlToPath(rawUrl);
+        const cat = getFileCategory(fileName);
+        if (cat === "image") {
+            return [
+                { icon: "content_copy", command: ["sh", "-c", 'wl-copy < "$1"', "_", filePath] },
+                { icon: "wallpaper", command: ["caelestia", "wallpaper", "-f", filePath] }
+            ];
+        }
+        if (cat === "archive") {
+            return [
+                { icon: "folder_zip", command: ["sh", "-c", 'dir="$HOME/Downloads/$(basename "$1" | sed \'s/\\.[^.]*$//\')" && mkdir -p "$dir" && bsdtar -xf "$1" -C "$dir"', "_", filePath] }
+            ];
+        }
+        if (cat === "text") {
+            return [
+                { icon: "edit_note", command: ["xdg-open", filePath] },
+                { icon: "content_copy", command: ["sh", "-c", 'wl-copy < "$1"', "_", filePath] }
+            ];
+        }
+        return [
+            { icon: "link", command: ["wl-copy", "--", filePath] }
+        ];
+    }
 
     function addUrls(urls: list<url>): void {
         for (let i = 0; i < urls.length; i++) {
@@ -179,13 +234,17 @@ Item {
                         anchors.fill: parent
                         anchors.margins: Tokens.spacing.extraSmall
                         radius: Tokens.rounding.medium
-                        color: cardMouse.containsMouse
+                        color: cardHover.hovered
                             ? Colours.tPalette.m3surfaceContainerHigh
                             : Colours.tPalette.m3surfaceContainerLow
                         border.width: 1
-                        border.color: cardMouse.containsMouse
+                        border.color: cardHover.hovered
                             ? Colours.palette.m3primary
                             : Colours.palette.m3outlineVariant
+
+                        HoverHandler {
+                            id: cardHover
+                        }
 
                         MouseArea {
                             id: cardMouse
@@ -221,6 +280,78 @@ Item {
                                     text: "draft"
                                     fontStyle: Tokens.font.icon.builders.extraLarge.scale(1.4).build()
                                     color: Colours.palette.m3primary
+                                }
+
+                                StyledRect {
+                                    id: actionPill
+
+                                    anchors.bottom: parent.bottom
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.bottomMargin: 2
+                                    implicitWidth: actionRow.implicitWidth + Tokens.padding.small
+                                    implicitHeight: 26
+                                    radius: Tokens.rounding.full
+                                    color: Colours.palette.m3secondaryContainer
+                                    opacity: cardHover.hovered && !cardMouse.drag.active ? 1 : 0
+                                    visible: opacity > 0
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: 120
+                                        }
+                                    }
+
+                                    Row {
+                                        id: actionRow
+
+                                        anchors.centerIn: parent
+                                        spacing: 2
+
+                                        Repeater {
+                                            model: root.getActionsForFile(cardWrapper.name, cardWrapper.url)
+
+                                            delegate: StyledRect {
+                                                id: actionBtn
+
+                                                required property var modelData
+                                                property bool confirmed: false
+
+                                                implicitWidth: 22
+                                                implicitHeight: 22
+                                                radius: Tokens.rounding.full
+                                                color: actionMouse.containsMouse
+                                                    ? Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.15)
+                                                    : "transparent"
+
+                                                Timer {
+                                                    id: confirmTimer
+
+                                                    interval: 1200
+                                                    onTriggered: actionBtn.confirmed = false
+                                                }
+
+                                                MaterialIcon {
+                                                    anchors.centerIn: parent
+                                                    text: actionBtn.confirmed ? "check" : actionBtn.modelData.icon
+                                                    fontStyle: Tokens.font.icon.small
+                                                    color: Colours.palette.m3onSecondaryContainer
+                                                }
+
+                                                MouseArea {
+                                                    id: actionMouse
+
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: {
+                                                        root.runAction(actionBtn.modelData.command);
+                                                        actionBtn.confirmed = true;
+                                                        confirmTimer.restart();
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
