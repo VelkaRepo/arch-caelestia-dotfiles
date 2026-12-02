@@ -38,3 +38,6 @@ hl.window_rule({ match = { title = ".*xdg-desktop-portal.*" }, float = true, cen
 
 -- 4. Picture-in-Picture (Browser)
 hl.window_rule({ match = { title = ".*Picture[- ]in[- ][Pp]icture.*" }, float = true, pin = true, keep_aspect_ratio = true })
+
+-- 5. Satty Screenshot Editor
+hl.window_rule({ match = { class = ".*satty.*" }, float = true, center = true, size = "960 620" })
