@@ -67,11 +67,12 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 ├── packages/
 │   ├── pkglist-official.txt   # 106 official pacman packages
 │   └── pkglist-aur.txt        # 26 AUR packages
-└── sddm/caelestia/
-    ├── Main.qml
-    ├── metadata.desktop
-    ├── theme.conf
-    └── wallpaper.jpg
+├── sddm/caelestia/
+│   ├── Main.qml
+│   ├── metadata.desktop
+│   ├── theme.conf
+│   └── wallpaper.jpg
+└── sync.sh                    # Idempotent per-file symlink script
 ```
 
 ---
@@ -99,14 +100,14 @@ paru -S --needed - < packages/pkglist-aur.txt
 ### 3. Apply the overlay
 
 ```bash
-# Caelestia user config & scripts
-cp -r config/caelestia/* ~/.config/caelestia/
+# Symlink user config, scripts, and Quickshell dashboard overlay (auto-backs up existing files)
+./sync.sh
 
-# Quickshell dashboard Shelf overlay
-cp config/quickshell-caelestia/modules/dashboard/*.qml \
-   ~/.config/quickshell/caelestia/modules/dashboard/
+# Optional: check symlink/drift status or preview changes
+./sync.sh --status
+./sync.sh --dry-run
 
-# SDDM dynamic greeter theme
+# SDDM dynamic greeter theme (requires root)
 sudo cp -r sddm/caelestia /usr/share/sddm/themes/
 ```
 
