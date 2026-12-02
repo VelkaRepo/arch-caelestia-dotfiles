@@ -26,7 +26,8 @@ Item {
         { id: "web", label: "Web" },
         { id: "media", label: "Media" },
         { id: "games", label: "Games" },
-        { id: "sys", label: "Sys" }
+        { id: "sys", label: "Sys" },
+        { id: "sec", label: "Sec" }
     ]
 
     function cycleCategory(delta: int): void {
@@ -98,7 +99,7 @@ Item {
                     required property var modelData
                     readonly property bool active: root.activeCategory === modelData.id
 
-                    implicitWidth: label.implicitWidth + Tokens.padding.medium * 2
+                    implicitWidth: label.implicitWidth + Tokens.padding.small * 2 + 4
                     implicitHeight: label.implicitHeight + Tokens.padding.small * 2
                     radius: Tokens.rounding.full
                     color: active ? Colours.palette.m3secondaryContainer : Colours.palette.m3surfaceContainerHigh

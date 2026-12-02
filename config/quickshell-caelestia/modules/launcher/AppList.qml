@@ -26,8 +26,10 @@ StyledListView {
         web: ["Network"],
         media: ["AudioVideo", "Audio", "Video", "Graphics"],
         games: ["Game"],
-        sys: ["System", "Settings", "Utility"]
+        sys: ["System", "Settings", "Utility"],
+        sec: ["Security"]
     })
+    readonly property var secNameFallback: ["wireshark", "remmina", "sqlitebrowser", "imhex", "ghidra", "cyberchef", "mitmproxy"]
 
     function syncDisplayText(): void {
         if (screenState.launcher && requestedState === displayState)
@@ -61,7 +63,15 @@ StyledListView {
             const apps = Apps.search(text);
             if (text.length === 0 && category !== "all") {
                 const allowed = categoryMap[category] ?? [];
-                return apps.filter(a => (a.categories ?? []).some(c => allowed.includes(c)));
+                return apps.filter(a => {
+                    if ((a.categories ?? []).some(c => allowed.includes(c)))
+                        return true;
+                    if (category === "sec") {
+                        const hay = `${a.id ?? ""} ${a.name ?? ""}`.toLowerCase();
+                        return secNameFallback.some(k => hay.includes(k));
+                    }
+                    return false;
+                });
             }
             return apps;
         }
