@@ -97,6 +97,8 @@ sudo pacman -S --needed - < packages/pkglist-official.txt
 paru -S --needed - < packages/pkglist-aur.txt
 ```
 
+> Optional: install [`cmd-unmask`](https://github.com/VelkaRepo/cmd-unmask) via `pipx install git+https://github.com/VelkaRepo/cmd-unmask.git` (`~/.local/bin` is added to Fish `PATH` in [`user-config.fish`](config/caelestia/user-config.fish)).
+
 ### 3. Apply the overlay
 
 ```bash
