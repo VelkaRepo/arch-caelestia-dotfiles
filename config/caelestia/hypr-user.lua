@@ -41,3 +41,7 @@ hl.window_rule({ match = { title = ".*Picture[- ]in[- ][Pp]icture.*" }, float = 
 
 -- 5. Satty Screenshot Editor
 hl.window_rule({ match = { class = ".*satty.*" }, float = true, center = true, size = "960 620" })
+
+-- 6. cmd-unmask Clipboard Triage
+hl.bind("SUPER + SHIFT + U", hl.dsp.exec_cmd('foot --title="cmd-unmask" sh -c \'$HOME/.local/bin/cmd-unmask -p --copy-note --show-note; printf "\\n[Enter/any key to close]"; stty -icanon -echo; dd bs=1 count=1 >/dev/null 2>&1\''))
+hl.window_rule({ match = { title = "cmd-unmask" }, float = true, center = true, size = "960 620" })
