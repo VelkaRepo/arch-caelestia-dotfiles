@@ -16,15 +16,14 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 
 ## Features
 
-- **Dashboard File Shelf (`ShelfTab`)** — A 5th dashboard tab acting as a session-persistent drag-and-drop staging shelf (`DropArea` + outgoing `text/uri-list` drag), complete with top-edge drag auto-open and context-aware hover quick actions:
-  - **Images** (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`): Copy image to clipboard (`wl-copy`), set as wallpaper (`caelestia wallpaper -f`)
-  - **Archives** (`.zip`, `.tar`, `.gz`, `.xz`, `.7z`, `.rar`): Extract into `~/Downloads/<name>` (`bsdtar`)
-  - **Text / Code / Logs** (`.txt`, `.log`, `.md`, `.json`, `.yaml`, `.yml`, `.toml`, `.py`, `.rs`, `.lua`, `.qml`, `.sh`, `.fish`, `.csv`): Open in default editor (`xdg-open`), copy file contents (`wl-copy`)
-  - **Other files**: Copy file path (`wl-copy --`)
+- **Dashboard File Shelf (`ShelfTab`)** — A 5th dashboard tab acting as a persistent drag-and-drop staging shelf (`${Paths.state}/shelf.json` with auto-pruning of deleted files, async file sizes, native Wayland drag-out, and Thunar `Send to Shelf` IPC via `caelestia shell shelf add`):
+  - **10-tile Action Grid (2×5)** via external drop or card right-click / `more_horiz`: `Shelf`, `ZIP` (`7z`), `Extract` (`bsdtar`), `Shrink Image` (`ffmpeg`), `Shrink Video` (`ffmpeg`), `Copy to...` / `Move to...` (`zenity`), `Open with` (`xdg-open`), `Trash` (`gio trash`), and `ZapZap` (clipboard image/URI + focus)
+  - **Hover Quick Actions**: Copy image/text/path (`wl-copy`), set wallpaper (`caelestia wallpaper -f`), extract archive, open in editor, or Trash
+- **Launcher Category Pills** — Single-row 7-pill filter (`All`, `Dev`, `Web`, `Media`, `Games`, `Sys`, `Sec`) in `modules/launcher/` with `Tab`/`Shift+Tab` cycling and auto-hide/reset on search.
 - **Dynamic System Theme Sync** — [`wallpaper-theme-hook.py`](config/caelestia/scripts/wallpaper-theme-hook.py) syncs Caelestia's active wallpaper palette across GTK (`adw-gtk3-dark`), Qt (`qt6ct`), and `Papirus-Dark` folder icons.
 - **Dynamic SDDM Greeter** — Custom Qt6/QML SDDM theme ([`sddm/caelestia/`](sddm/caelestia/)) synced with the active wallpaper palette.
 - **Interactive Keybinds Cheat Sheet** — Searchable Fuzzel keybind overlay ([`keybinds-cheatsheet.py`](config/caelestia/scripts/keybinds-cheatsheet.py)) bound to `Super + /`.
-- **1366×768 Hyprland Lua Rules** — Proportional floating rules in [`hypr-user.lua`](config/caelestia/hypr-user.lua) for Steam sub-windows, audio/system utilities (`pavucontrol`, `nm-connection-editor`, `blueman-manager`, `qt6ct`), file pickers/portals, calculators, and browser Picture-in-Picture.
+- **1366×768 Hyprland Lua Rules** — Proportional floating rules in [`hypr-user.lua`](config/caelestia/hypr-user.lua) for Steam sub-windows, audio/system utilities (`pavucontrol`, `nm-connection-editor`, `blueman-manager`, `qt6ct`), file pickers/portals/`zenity`, `polkit-gnome`, `satty`, `cmd-unmask`, calculators, and browser Picture-in-Picture.
 
 ---
 
@@ -36,6 +35,7 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 | :--- | :--- |
 | `Super + /` | Toggle Keybinds Cheat Sheet (`Fuzzel`) |
 | `Super + Shift + S` | Region screenshot & annotate (`grim` + `slurp` + `satty` → `wl-copy`) |
+| `Super + Shift + U` | Floating `cmd-unmask` clipboard triage (`foot`) |
 | `Super + Shift + -` | Move active window to `special:minimized` |
 | `Super + -` | Toggle `special:minimized` scratchpad |
 | `Super + Space` | Toggle floating mode on active window |
@@ -47,6 +47,8 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 ```text
 .
 ├── config/
+│   ├── Thunar/
+│   │   └── uca.xml
 │   ├── caelestia/
 │   │   ├── cli.json
 │   │   ├── hypr-user.lua
@@ -59,14 +61,22 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 │   │   ├── shell.json
 │   │   └── user-config.fish
 │   └── quickshell-caelestia/
-│       └── modules/dashboard/
-│           ├── Content.qml
-│           ├── ShelfTab.qml
-│           ├── Tabs.qml
-│           └── Wrapper.qml
+│       └── modules/
+│           ├── dashboard/
+│           │   ├── Content.qml
+│           │   ├── ShelfTab.qml
+│           │   ├── Tabs.qml
+│           │   └── Wrapper.qml
+│           └── launcher/
+│               ├── AppList.qml
+│               ├── Content.qml
+│               └── ContentList.qml
+├── local/
+│   └── applications/
+│       └── cyberchef.desktop
 ├── packages/
-│   ├── pkglist-official.txt   # 106 official pacman packages
-│   └── pkglist-aur.txt        # 26 AUR packages
+│   ├── pkglist-official.txt   # 135 official pacman packages
+│   └── pkglist-aur.txt        # 30 AUR packages
 ├── sddm/caelestia/
 │   ├── Main.qml
 │   ├── metadata.desktop
@@ -94,7 +104,7 @@ cd ~/dotfiles
 
 ```bash
 sudo pacman -S --needed - < packages/pkglist-official.txt
-paru -S --needed - < packages/pkglist-aur.txt
+yay -S --needed - < packages/pkglist-aur.txt
 ```
 
 > Optional: install [`cmd-unmask`](https://github.com/VelkaRepo/cmd-unmask) via `pipx install git+https://github.com/VelkaRepo/cmd-unmask.git` (`~/.local/bin` is added to Fish `PATH` in [`user-config.fish`](config/caelestia/user-config.fish)).
