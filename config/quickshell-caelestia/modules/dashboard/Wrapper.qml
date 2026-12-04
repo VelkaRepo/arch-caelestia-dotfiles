@@ -32,6 +32,53 @@ Item {
     readonly property bool shelfDragging: (content.item as Content)?.shelfDragging ?? false
     readonly property bool shouldBeActive: (screenState.dashboard || shelfDragging) && Config.dashboard.enabled
     property real offsetScale: shouldBeActive ? 0 : 1
+    property bool shelfLoaded: false
+
+    function urlToPath(rawUrl: string): string {
+        const stripped = rawUrl.startsWith("file://") ? rawUrl.slice(7) : rawUrl;
+        try {
+            return decodeURIComponent(stripped);
+        } catch (e) {
+            return stripped;
+        }
+    }
+
+    function appendShelfPaths(paths: list<string>): int {
+        let added = 0;
+        for (let i = 0; i < paths.length; i++) {
+            const filePath = paths[i];
+            const encoded = filePath.split("/").map(encodeURIComponent).join("/");
+            const rawUrl = encoded.startsWith("/") ? `file://${encoded}` : `file:///${encoded}`;
+
+            let exists = false;
+            for (let j = 0; j < shelfModel.count; j++) {
+                if (shelfModel.get(j).url === rawUrl) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (exists)
+                continue;
+
+            const parts = filePath.split("/");
+            const fileName = parts[parts.length - 1] || filePath;
+            shelfModel.append({
+                url: rawUrl,
+                name: fileName,
+                isImage: Images.isValidImageByName(fileName.toLowerCase()),
+                sizeText: ""
+            });
+            added += 1;
+        }
+        return added;
+    }
+
+    function saveShelf(): void {
+        const urls = [];
+        for (let i = 0; i < shelfModel.count; i++)
+            urls.push(shelfModel.get(i).url);
+        shelfStorage.setText(JSON.stringify(urls));
+    }
 
     visible: Config.dashboard.enabled
     anchors.topMargin: (-implicitHeight - 5) * offsetScale
@@ -44,6 +91,57 @@ Item {
 
     ListModel {
         id: shelfModel
+
+        onCountChanged: {
+            if (root.shelfLoaded)
+                root.saveShelf();
+        }
+    }
+
+    FileView {
+        id: shelfStorage
+
+        printErrors: false
+        path: `${Paths.state}/shelf.json`
+        onLoaded: {
+            let parsed = [];
+            try {
+                const data = JSON.parse(text());
+                if (Array.isArray(data))
+                    parsed = data.filter(u => typeof u === "string" && u.length > 0);
+            } catch (e) {
+                parsed = [];
+            }
+            if (parsed.length === 0) {
+                root.shelfLoaded = true;
+                return;
+            }
+            const paths = parsed.map(u => root.urlToPath(u));
+            shelfFilterProc.expectedCount = paths.length;
+            shelfFilterProc.exec(["sh", "-c", 'for p in "$@"; do [ -e "$p" ] && printf "%s\\n" "$p"; done', "_", ...paths]);
+        }
+        onLoadFailed: err => {
+            root.shelfLoaded = true;
+            if (err === FileViewError.FileNotFound)
+                Qt.callLater(() => setText("[]"));
+        }
+    }
+
+    Process {
+        id: shelfFilterProc
+
+        property int expectedCount: 0
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const validPaths = text.split("\n").map(p => p.trim()).filter(p => p.length > 0);
+                if (validPaths.length > 0)
+                    root.appendShelfPaths(validPaths);
+                root.shelfLoaded = true;
+                if (validPaths.length < shelfFilterProc.expectedCount)
+                    root.saveShelf();
+            }
+        }
     }
 
     // shortcut: single-monitor only (Wrapper is per-screen); move to singleton if adding a 2nd monitor
@@ -52,32 +150,7 @@ Item {
 
         function add(paths: string): void {
             const lines = paths.split("\n").map(p => p.trim()).filter(p => p.length > 0);
-            let added = 0;
-            for (let i = 0; i < lines.length; i++) {
-                const filePath = lines[i];
-                const encoded = filePath.split("/").map(encodeURIComponent).join("/");
-                const rawUrl = encoded.startsWith("/") ? `file://${encoded}` : `file:///${encoded}`;
-
-                let exists = false;
-                for (let j = 0; j < shelfModel.count; j++) {
-                    if (shelfModel.get(j).url === rawUrl) {
-                        exists = true;
-                        break;
-                    }
-                }
-                if (exists)
-                    continue;
-
-                const parts = filePath.split("/");
-                const fileName = parts[parts.length - 1] || filePath;
-                shelfModel.append({
-                    url: rawUrl,
-                    name: fileName,
-                    isImage: Images.isValidImageByName(fileName.toLowerCase()),
-                    sizeText: ""
-                });
-                added += 1;
-            }
+            const added = root.appendShelfPaths(lines);
             if (added > 0)
                 Quickshell.execDetached(["notify-send", "-a", "caelestia-shell", "Shelf", `Added ${added} item(s) to Shelf`]);
         }
