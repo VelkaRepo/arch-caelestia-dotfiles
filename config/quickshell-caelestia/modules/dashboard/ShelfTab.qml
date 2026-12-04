@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import Caelestia.Config
 import Caelestia.I18n
@@ -16,11 +17,52 @@ Item {
     required property ListModel shelfModel
 
     Process {
-        id: actionProc
+        id: sizeProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.trim().split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const tab = lines[i].indexOf("\t");
+                    if (tab <= 0)
+                        continue;
+                    const bytes = parseInt(lines[i].slice(0, tab), 10);
+                    const filePath = lines[i].slice(tab + 1);
+                    if (isNaN(bytes))
+                        continue;
+                    const formatted = root.formatBytes(bytes);
+                    for (let j = 0; j < root.shelfModel.count; j++) {
+                        if (root.urlToPath(root.shelfModel.get(j).url) === filePath)
+                            root.shelfModel.setProperty(j, "sizeText", formatted);
+                    }
+                }
+            }
+        }
+    }
+
+    function formatBytes(bytes: real): string {
+        if (bytes < 1024)
+            return `${bytes} B`;
+        if (bytes < 1024 * 1024)
+            return `${(bytes / 1024).toFixed(1)} KB`;
+        if (bytes < 1024 * 1024 * 1024)
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+    }
+
+    function refreshMissingSizes(): void {
+        const paths = [];
+        for (let i = 0; i < shelfModel.count; i++) {
+            const item = shelfModel.get(i);
+            if (!item.sizeText)
+                paths.push(urlToPath(item.url));
+        }
+        if (paths.length > 0)
+            sizeProc.exec(["stat", "-c", "%s\t%n", "--", ...paths]);
     }
 
     function runAction(cmd: list<string>): void {
-        actionProc.exec(cmd);
+        Quickshell.execDetached(cmd);
     }
 
     function urlToPath(rawUrl: string): string {
@@ -47,29 +89,39 @@ Item {
     function getActionsForFile(fileName: string, rawUrl: string): var {
         const filePath = urlToPath(rawUrl);
         const cat = getFileCategory(fileName);
+        const trashAction = {
+            icon: "delete",
+            trash: true,
+            command: ["sh", "-c", 'gio trash -- "$1" && notify-send -a caelestia-shell "Shelf" "Moved to Trash: $(basename "$1")"', "_", filePath]
+        };
         if (cat === "image") {
             return [
-                { icon: "content_copy", command: ["sh", "-c", 'wl-copy < "$1"', "_", filePath] },
-                { icon: "wallpaper", command: ["caelestia", "wallpaper", "-f", filePath] }
+                { icon: "content_copy", trash: false, command: ["sh", "-c", 'wl-copy < "$1"', "_", filePath] },
+                { icon: "wallpaper", trash: false, command: ["caelestia", "wallpaper", "-f", filePath] },
+                trashAction
             ];
         }
         if (cat === "archive") {
             return [
-                { icon: "folder_zip", command: ["sh", "-c", 'dir="$HOME/Downloads/$(basename "$1" | sed \'s/\\.[^.]*$//\')" && mkdir -p "$dir" && bsdtar -xf "$1" -C "$dir"', "_", filePath] }
+                { icon: "folder_zip", trash: false, command: ["sh", "-c", 'dir="$HOME/Downloads/$(basename "$1" | sed \'s/\\.[^.]*$//\')" && mkdir -p "$dir" && bsdtar -xf "$1" -C "$dir"', "_", filePath] },
+                trashAction
             ];
         }
         if (cat === "text") {
             return [
-                { icon: "edit_note", command: ["xdg-open", filePath] },
-                { icon: "content_copy", command: ["sh", "-c", 'wl-copy < "$1"', "_", filePath] }
+                { icon: "edit_note", trash: false, command: ["xdg-open", filePath] },
+                { icon: "content_copy", trash: false, command: ["sh", "-c", 'wl-copy < "$1"', "_", filePath] },
+                trashAction
             ];
         }
         return [
-            { icon: "link", command: ["wl-copy", "--", filePath] }
+            { icon: "link", trash: false, command: ["wl-copy", "--", filePath] },
+            trashAction
         ];
     }
 
     function addUrls(urls: list<url>): void {
+        let added = false;
         for (let i = 0; i < urls.length; i++) {
             const rawUrl = urls[i].toString();
             if (!rawUrl)
@@ -91,9 +143,13 @@ Item {
             shelfModel.append({
                 url: rawUrl,
                 name: fileName,
-                isImage: Images.isValidImageByName(fileName.toLowerCase())
+                isImage: Images.isValidImageByName(fileName.toLowerCase()),
+                sizeText: ""
             });
+            added = true;
         }
+        if (added)
+            refreshMissingSizes();
     }
 
     implicitWidth: 620
@@ -211,6 +267,7 @@ Item {
                     required property string url
                     required property string name
                     required property bool isImage
+                    required property string sizeText
 
                     width: grid.cellWidth
                     height: grid.cellHeight
@@ -345,6 +402,10 @@ Item {
                                                     cursorShape: Qt.PointingHandCursor
                                                     onClicked: {
                                                         root.runAction(actionBtn.modelData.command);
+                                                        if (actionBtn.modelData.trash) {
+                                                            root.shelfModel.remove(cardWrapper.index);
+                                                            return;
+                                                        }
                                                         actionBtn.confirmed = true;
                                                         confirmTimer.restart();
                                                     }
@@ -361,6 +422,16 @@ Item {
                                 font: Tokens.font.body.small
                                 color: Colours.palette.m3onSurface
                                 elide: Text.ElideMiddle
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                visible: cardWrapper.sizeText.length > 0
+                                text: cardWrapper.sizeText
+                                font: Tokens.font.body.builders.small.scale(0.85).build()
+                                color: Colours.palette.m3onSurfaceVariant
+                                elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
                             }
                         }
