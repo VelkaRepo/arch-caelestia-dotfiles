@@ -29,9 +29,11 @@ for _, cls in ipairs({ "pavucontrol", "org.pulseaudio.pavucontrol", "nm-connecti
   hl.window_rule({ match = { class = cls }, float = true, center = true, size = "820 540" })
 end
 
--- 3. Calculator & File Picker Dialogs
+-- 3. Calculator, File Picker & System Dialogs
 hl.window_rule({ match = { class = "org.gnome.Calculator" }, float = true, center = true })
 hl.window_rule({ match = { class = "qalculate-gtk" }, float = true, center = true })
+hl.window_rule({ match = { class = "polkit-gnome-authentication-agent-1" }, float = true, center = true })
+hl.window_rule({ match = { class = ".*[Zz]enity.*" }, float = true, center = true, size = "880 560" })
 hl.window_rule({ match = { title = ".*(Open File|Save File|Select).*" }, float = true, center = true, size = "880 560" })
 hl.window_rule({ match = { class = ".*xdg-desktop-portal.*" }, float = true, center = true, size = "880 560" })
 hl.window_rule({ match = { title = ".*xdg-desktop-portal.*" }, float = true, center = true, size = "880 560" })
