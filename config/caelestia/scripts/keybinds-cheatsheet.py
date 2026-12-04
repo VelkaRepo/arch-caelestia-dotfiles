@@ -179,6 +179,8 @@ def describe_user_action(action: str) -> tuple[str, str]:
         return ("Window", "Toggle Floating window")
     if "keybinds-cheatsheet" in a:
         return ("System", "Show this keybinds cheat sheet")
+    if "cmd-unmask" in a:
+        return ("Security", "Unmask clipboard command (cmd-unmask)")
     if "exec_cmd" in a:
         cmd_m = re.search(r"""exec_cmd\(\s*['"]([^'"]+)['"]""", action)
         return ("User", cmd_m.group(1) if cmd_m else "Custom command")
