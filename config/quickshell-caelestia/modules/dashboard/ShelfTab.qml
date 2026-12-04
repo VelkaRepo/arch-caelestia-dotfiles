@@ -17,8 +17,34 @@ Item {
     required property ListModel shelfModel
 
     property bool dragActive: false
+    property bool draggingOut: false
     property int hoveredTileCount: 0
     property var dragCategories: []
+    property string selectedUrl: ""
+    readonly property bool showingActions: dragActive || selectedUrl.length > 0
+
+    Component.onCompleted: refreshMissingSizes()
+    Component.onDestruction: {
+        draggingOut = false;
+        selectedUrl = "";
+    }
+
+    Item {
+        id: dragProxy
+
+        property string dragUrl: ""
+
+        width: 1
+        height: 1
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
+        Drag.mimeData: ({
+            "text/uri-list": `${dragUrl}\r\n`
+        })
+        Drag.onDragFinished: {
+            root.draggingOut = false;
+        }
+    }
 
     readonly property var dropActions: [
         { id: "shelf", label: Tr.tr("Shelf"), icon: "inventory_2", accepts: "all" },
@@ -29,7 +55,8 @@ Item {
         { id: "copy", label: Tr.tr("Copy to..."), icon: "file_copy", accepts: "all" },
         { id: "move", label: Tr.tr("Move to..."), icon: "drive_file_move", accepts: "all" },
         { id: "open", label: Tr.tr("Open with"), icon: "open_in_new", accepts: "all" },
-        { id: "trash", label: Tr.tr("Trash"), icon: "delete", accepts: "all" }
+        { id: "trash", label: Tr.tr("Trash"), icon: "delete", accepts: "all" },
+        { id: "zapzap", label: Tr.tr("ZapZap"), icon: "chat", accepts: "all" }
     ]
 
     Timer {
@@ -130,6 +157,11 @@ Item {
         return accepts === "all" || dragCategories.includes(accepts);
     }
 
+    function openActionsFor(fileUrl: string): void {
+        setDragUrls([fileUrl]);
+        selectedUrl = fileUrl;
+    }
+
     function executeDropAction(actionId: string, urls: list<url>): void {
         if (actionId === "shelf") {
             addUrls(urls);
@@ -144,6 +176,24 @@ Item {
         }
         if (paths.length === 0)
             return;
+
+        if (actionId === "zapzap") {
+            const singleImage = paths.length === 1 && getFileCategory(paths[0].split("/").pop() || paths[0]) === "image";
+            const focusAndNotify = '; hyprctl dispatch focuswindow \'class:^(zapzap|com\\.rtosta\\.zapzap)$\' >/dev/null 2>&1 || (zapzap >/dev/null 2>&1 &); notify-send -a caelestia-shell "Shelf" "Ready for ZapZap — press Ctrl+V in chat"';
+            if (singleImage) {
+                Quickshell.execDetached(["sh", "-c", 'wl-copy -t "$(file -b --mime-type "$1")" < "$1"' + focusAndNotify, "_", paths[0]]);
+            } else {
+                const rawUrls = [];
+                for (let i = 0; i < urls.length; i++) {
+                    const u = urls[i].toString();
+                    if (u)
+                        rawUrls.push(u);
+                }
+                if (rawUrls.length > 0)
+                    Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$@" | wl-copy -t text/uri-list' + focusAndNotify, "_", ...rawUrls]);
+            }
+            return;
+        }
 
         const scripts = {
             copy: 'dest=$(zenity --file-selection --directory --title="Copy to...") || exit 0; cp -r -- "$@" "$dest/" && notify-send -a caelestia-shell "Shelf" "Copied $# item(s) to $dest" || notify-send -a caelestia-shell -u critical "Shelf" "Copy failed"',
@@ -257,11 +307,22 @@ Item {
             }
 
             IconTextButton {
+                visible: root.selectedUrl.length > 0
+                icon: "arrow_back"
+                text: Tr.tr("Back")
+                type: IconTextButton.Tonal
+                onClicked: root.selectedUrl = ""
+            }
+
+            IconTextButton {
                 visible: root.shelfModel.count > 0
                 icon: "delete_sweep"
                 text: Tr.tr("Clear All")
                 type: IconTextButton.Tonal
-                onClicked: root.shelfModel.clear()
+                onClicked: {
+                    root.selectedUrl = "";
+                    root.shelfModel.clear();
+                }
             }
         }
 
@@ -284,7 +345,7 @@ Item {
 
                 anchors.fill: parent
                 onEntered: drag => {
-                    if (!drag.hasUrls)
+                    if (root.draggingOut || !drag.hasUrls)
                         return;
                     dragHideTimer.stop();
                     root.setDragUrls(drag.urls);
@@ -304,7 +365,7 @@ Item {
             ColumnLayout {
                 anchors.centerIn: parent
                 spacing: Tokens.spacing.small
-                visible: !root.dragActive && root.shelfModel.count === 0
+                visible: !root.showingActions && root.shelfModel.count === 0
 
                 MaterialIcon {
                     Layout.alignment: Qt.AlignHCenter
@@ -340,7 +401,7 @@ Item {
                 columns: 5
                 columnSpacing: Tokens.spacing.small
                 rowSpacing: Tokens.spacing.small
-                visible: root.dragActive
+                visible: root.showingActions
 
                 Repeater {
                     model: root.dropActions
@@ -349,8 +410,8 @@ Item {
                         id: tile
 
                         required property var modelData
-                        readonly property bool actionEnabled: root.isActionEnabled(modelData.accepts)
-                        readonly property bool hovered: tileDrop.containsDrag && actionEnabled
+                        readonly property bool actionEnabled: root.isActionEnabled(modelData.accepts) && !(root.selectedUrl.length > 0 && modelData.id === "shelf")
+                        readonly property bool hovered: (tileDrop.containsDrag || tileMouse.containsMouse) && actionEnabled
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -367,7 +428,7 @@ Item {
 
                             anchors.fill: parent
                             onEntered: drag => {
-                                if (!drag.hasUrls)
+                                if (root.draggingOut || !drag.hasUrls)
                                     return;
                                 dragHideTimer.stop();
                                 root.hoveredTileCount += 1;
@@ -384,6 +445,28 @@ Item {
                                 root.dragActive = false;
                                 if (drop.hasUrls && tile.actionEnabled)
                                     root.executeDropAction(tile.modelData.id, drop.urls);
+                            }
+                        }
+
+                        MouseArea {
+                            id: tileMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: root.selectedUrl.length > 0
+                            enabled: root.selectedUrl.length > 0 && tile.actionEnabled
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const targetUrl = root.selectedUrl;
+                                root.executeDropAction(tile.modelData.id, [targetUrl]);
+                                if (tile.modelData.id === "trash") {
+                                    for (let i = 0; i < root.shelfModel.count; i++) {
+                                        if (root.shelfModel.get(i).url === targetUrl) {
+                                            root.shelfModel.remove(i);
+                                            break;
+                                        }
+                                    }
+                                }
+                                root.selectedUrl = "";
                             }
                         }
 
@@ -418,7 +501,7 @@ Item {
 
                 anchors.fill: parent
                 anchors.margins: Tokens.padding.small
-                visible: !root.dragActive && root.shelfModel.count > 0
+                visible: !root.showingActions && root.shelfModel.count > 0
                 clip: true
                 cellWidth: Math.floor(width / 4)
                 cellHeight: 112
@@ -435,19 +518,6 @@ Item {
 
                     width: grid.cellWidth
                     height: grid.cellHeight
-
-                    Item {
-                        id: dragProxy
-
-                        width: 1
-                        height: 1
-                        Drag.active: cardMouse.drag.active
-                        Drag.dragType: Drag.Automatic
-                        Drag.supportedActions: Qt.CopyAction
-                        Drag.mimeData: ({
-                            "text/uri-list": cardWrapper.url
-                        })
-                    }
 
                     StyledRect {
                         id: card
@@ -470,10 +540,32 @@ Item {
                         MouseArea {
                             id: cardMouse
 
+                            property point pressPos
+
                             anchors.fill: parent
                             hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.OpenHandCursor
-                            drag.target: dragProxy
+                            onPressed: mouse => {
+                                if (mouse.button === Qt.LeftButton)
+                                    pressPos = Qt.point(mouse.x, mouse.y);
+                            }
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton)
+                                    root.openActionsFor(cardWrapper.url);
+                            }
+                            onPositionChanged: mouse => {
+                                if (!(mouse.buttons & Qt.LeftButton) || root.draggingOut)
+                                    return;
+                                const dx = mouse.x - pressPos.x;
+                                const dy = mouse.y - pressPos.y;
+                                if (dx * dx + dy * dy >= 64) {
+                                    dragProxy.dragUrl = cardWrapper.url;
+                                    root.draggingOut = true;
+                                    dragProxy.Drag.startDrag(Qt.CopyAction);
+                                    root.draggingOut = false;
+                                }
+                            }
                         }
 
                         ColumnLayout {
@@ -513,7 +605,7 @@ Item {
                                     implicitHeight: 26
                                     radius: Tokens.rounding.full
                                     color: Colours.palette.m3secondaryContainer
-                                    opacity: cardHover.hovered && !cardMouse.drag.active ? 1 : 0
+                                    opacity: cardHover.hovered && !root.draggingOut ? 1 : 0
                                     visible: opacity > 0
 
                                     Behavior on opacity {
@@ -574,6 +666,31 @@ Item {
                                                         confirmTimer.restart();
                                                     }
                                                 }
+                                            }
+                                        }
+
+                                        StyledRect {
+                                            implicitWidth: 22
+                                            implicitHeight: 22
+                                            radius: Tokens.rounding.full
+                                            color: moreMouse.containsMouse
+                                                ? Qt.alpha(Colours.palette.m3onSecondaryContainer, 0.15)
+                                                : "transparent"
+
+                                            MaterialIcon {
+                                                anchors.centerIn: parent
+                                                text: "more_horiz"
+                                                fontStyle: Tokens.font.icon.small
+                                                color: Colours.palette.m3onSecondaryContainer
+                                            }
+
+                                            MouseArea {
+                                                id: moreMouse
+
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: root.openActionsFor(cardWrapper.url)
                                             }
                                         }
                                     }

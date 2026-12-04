@@ -17,6 +17,7 @@ Item {
     required property FileDialog facePicker
     required property ListModel shelfModel
 
+    property bool shelfDragging: false
     readonly property int shelfTabIndex: dashboardTabs.length - 1
 
     readonly property var dashboardTabs: {
@@ -196,6 +197,8 @@ Item {
 
                 ShelfTab {
                     shelfModel: root.shelfModel
+                    onDraggingOutChanged: root.shelfDragging = draggingOut
+                    Component.onDestruction: root.shelfDragging = false
                 }
             }
 

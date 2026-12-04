@@ -73,6 +73,7 @@ sync_pair() {
 
 sync_pair "$REPO_DIR/config/caelestia" "$HOME/.config/caelestia"
 sync_pair "$REPO_DIR/config/quickshell-caelestia" "$HOME/.config/quickshell/caelestia"
+sync_pair "$REPO_DIR/config/Thunar" "$HOME/.config/Thunar"
 sync_pair "$REPO_DIR/local/applications" "$HOME/.local/share/applications"
 
 if [ "$MODE" = "status" ] && [ "$drift" -gt 0 ]; then

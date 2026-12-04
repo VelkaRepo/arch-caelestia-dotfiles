@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1710575157271461-1</unique-id>
+	<command>foot -D %f</command>
+	<description>Open the current directory in foot</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>package-x-generic</icon>
+	<name>Send to Shelf</name>
+	<submenu></submenu>
+	<unique-id>1733290000000001-1</unique-id>
+	<command>sh -c 'caelestia shell shelf add "$(printf "%s\n" "$@")"' _ %F</command>
+	<description>Pin selected file(s) to Caelestia Shelf</description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+</actions>

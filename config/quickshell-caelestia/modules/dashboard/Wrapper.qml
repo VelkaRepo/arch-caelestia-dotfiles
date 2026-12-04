@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Caelestia
 import Caelestia.Config
 import Caelestia.I18n
@@ -28,7 +29,8 @@ Item {
     }
 
     readonly property real nonAnimHeight: (content.item as Content)?.nonAnimHeight ?? 0
-    readonly property bool shouldBeActive: screenState.dashboard && Config.dashboard.enabled
+    readonly property bool shelfDragging: (content.item as Content)?.shelfDragging ?? false
+    readonly property bool shouldBeActive: (screenState.dashboard || shelfDragging) && Config.dashboard.enabled
     property real offsetScale: shouldBeActive ? 0 : 1
 
     visible: Config.dashboard.enabled
@@ -42,6 +44,43 @@ Item {
 
     ListModel {
         id: shelfModel
+    }
+
+    // shortcut: single-monitor only (Wrapper is per-screen); move to singleton if adding a 2nd monitor
+    IpcHandler {
+        target: "shelf"
+
+        function add(paths: string): void {
+            const lines = paths.split("\n").map(p => p.trim()).filter(p => p.length > 0);
+            let added = 0;
+            for (let i = 0; i < lines.length; i++) {
+                const filePath = lines[i];
+                const encoded = filePath.split("/").map(encodeURIComponent).join("/");
+                const rawUrl = encoded.startsWith("/") ? `file://${encoded}` : `file:///${encoded}`;
+
+                let exists = false;
+                for (let j = 0; j < shelfModel.count; j++) {
+                    if (shelfModel.get(j).url === rawUrl) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (exists)
+                    continue;
+
+                const parts = filePath.split("/");
+                const fileName = parts[parts.length - 1] || filePath;
+                shelfModel.append({
+                    url: rawUrl,
+                    name: fileName,
+                    isImage: Images.isValidImageByName(fileName.toLowerCase()),
+                    sizeText: ""
+                });
+                added += 1;
+            }
+            if (added > 0)
+                Quickshell.execDetached(["notify-send", "-a", "caelestia-shell", "Shelf", `Added ${added} item(s) to Shelf`]);
+        }
     }
 
     DropArea {
