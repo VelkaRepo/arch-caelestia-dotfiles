@@ -1,5 +1,6 @@
 ai.storyteller.artcraft-launcher
 ai.storyteller.deckcraft
+ai.storyteller.filmcraft
 ai.storyteller.gridcraft
 ai.storyteller.pdfcraft
 ai.storyteller.wordcraft
@@ -28,3 +29,4 @@ yay-bin
 yay-bin-debug
 zapzap
 zen-browser-bin
+zoom
