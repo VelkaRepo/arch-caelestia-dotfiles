@@ -154,6 +154,10 @@ Item {
             if (added > 0)
                 Quickshell.execDetached(["notify-send", "-a", "caelestia-shell", "Shelf", `Added ${added} item(s) to Shelf`]);
         }
+
+        function tab(index: int): void {
+            root.screenState.dashboardTab = index;
+        }
     }
 
     DropArea {
