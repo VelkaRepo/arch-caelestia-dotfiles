@@ -355,6 +355,27 @@ Rectangle {
                     }
                 }
 
+                // Caps Lock indicator badge
+                Rectangle {
+                    visible: typeof keyboard !== "undefined" && keyboard.capsLock
+                    implicitWidth: capsLabel.implicitWidth + 12
+                    height: 22
+                    radius: 11
+                    color: Qt.alpha(root.colError, 0.18)
+                    border.width: 1
+                    border.color: root.colError
+
+                    Text {
+                        id: capsLabel
+                        anchors.centerIn: parent
+                        text: "CAPS"
+                        color: root.colError
+                        font.family: config.FontMono || "JetBrainsMono Nerd Font"
+                        font.pixelSize: 10
+                        font.weight: Font.Bold
+                    }
+                }
+
                 // Circular submit button inside pill
                 Rectangle {
                     width: 34
