@@ -14,6 +14,14 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 
 ---
 
+## Showcase
+
+![Arch + Hyprland + Caelestia Showcase](assets/showcase-preview.jpg)
+
+> Record a fresh boot-to-lock demo locally with `./scripts/showcase.sh` (outputs `~/Videos/showcase.mp4`; drag-and-drop the MP4 into GitHub's README editor to embed inline playback).
+
+---
+
 ## Features
 
 - **Dashboard File Shelf (`ShelfTab`)** — A 5th dashboard tab acting as a persistent drag-and-drop staging shelf (`${Paths.state}/shelf.json` with auto-pruning of deleted files, async file sizes, native Wayland drag-out, and Thunar `Send to Shelf` IPC via `caelestia shell shelf add`):
@@ -48,6 +56,8 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 
 ```text
 .
+├── assets/
+│   └── showcase-preview.jpg   # 2x2 showcase preview collage
 ├── config/
 │   ├── Thunar/
 │   │   └── uca.xml
