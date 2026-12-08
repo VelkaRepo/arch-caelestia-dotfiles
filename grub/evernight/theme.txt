@@ -1,0 +1,46 @@
+# Evernight (HSR Tactical HUD) GRUB Theme — 1366x768
+
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0e0a16"
+
+terminal-font: "JetBrainsMono Nerd Font Regular 16"
+terminal-box: "terminal_box_*.png"
+terminal-left: "12%"
+terminal-top: "10%"
+terminal-width: "76%"
+terminal-height: "80%"
+terminal-border: "10"
+
++ boot_menu {
+    left = 68
+    top = 454
+    width = 460
+    height = 196
+    item_font = "JetBrainsMono Nerd Font Regular 16"
+    selected_item_font = "JetBrainsMonoNL Nerd Font SemiBold 16"
+    item_color = "#b8a7c4"
+    selected_item_color = "#fff5fa"
+    icon_width = 22
+    icon_height = 22
+    item_icon_space = 12
+    item_height = 34
+    item_padding = 10
+    item_spacing = 5
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 68
+    top = 668
+    width = 460
+    height = 22
+    font = "JetBrainsMonoNL Nerd Font SemiBold 12"
+    text_color = "#fff5fa"
+    fg_color = "#fff5fa"
+    text = "BOOTING IN %dS"
+    bar_style = "progress_bar_*.png"
+    highlight_style = "progress_highlight_*.png"
+}
