@@ -21,8 +21,10 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
   - **Hover Quick Actions**: Copy image/text/path (`wl-copy`), set wallpaper (`caelestia wallpaper -f`), extract archive, open in editor, or Trash
 - **Launcher Category Pills** — Single-row 7-pill filter (`All`, `Dev`, `Web`, `Media`, `Games`, `Sys`, `Sec`) in `modules/launcher/` with `Tab`/`Shift+Tab` cycling and auto-hide/reset on search.
 - **Dynamic System Theme Sync** — [`wallpaper-theme-hook.py`](config/caelestia/scripts/wallpaper-theme-hook.py) syncs Caelestia's active wallpaper palette across GTK (`adw-gtk3-dark`), Qt (`qt6ct`), and `Papirus-Dark` folder icons.
-- **Dynamic SDDM Greeter** — Custom Qt6/QML SDDM theme ([`sddm/caelestia/`](sddm/caelestia/)) synced with the active wallpaper palette.
+- **Dynamic SDDM Greeter** — Custom Qt6/QML SDDM theme ([`sddm/caelestia/`](sddm/caelestia/)) synced with the active wallpaper palette, including a live Caps Lock indicator badge.
+- **Evernight GRUB Theme** — `1366×768` HSR Tactical HUD theme ([`grub/evernight/`](grub/evernight/)) generated via [`build.py`](grub/evernight/build.py) (`Pillow` + `grub-mkfont`).
 - **Interactive Keybinds Cheat Sheet** — Searchable Fuzzel keybind overlay ([`keybinds-cheatsheet.py`](config/caelestia/scripts/keybinds-cheatsheet.py)) bound to `Super + /`.
+- **Automated Showcase Recorder** — Deterministic boot-to-lock desktop demo script ([`scripts/showcase.sh`](scripts/showcase.sh)) using `gpu-screen-recorder`, `wtype`, and `ffmpeg`.
 - **1366×768 Hyprland Lua Rules** — Proportional floating rules in [`hypr-user.lua`](config/caelestia/hypr-user.lua) for Steam sub-windows, audio/system utilities (`pavucontrol`, `nm-connection-editor`, `blueman-manager`, `qt6ct`), file pickers/portals/`zenity`, `polkit-gnome`, `satty`, `cmd-unmask`, calculators, and browser Picture-in-Picture.
 
 ---
@@ -61,22 +63,28 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 │   │   ├── shell.json
 │   │   └── user-config.fish
 │   └── quickshell-caelestia/
-│       └── modules/
-│           ├── dashboard/
-│           │   ├── Content.qml
-│           │   ├── ShelfTab.qml
-│           │   ├── Tabs.qml
-│           │   └── Wrapper.qml
-│           └── launcher/
-│               ├── AppList.qml
-│               ├── Content.qml
-│               └── ContentList.qml
+│       ├── modules/
+│       │   ├── dashboard/
+│       │   │   ├── Content.qml
+│       │   │   ├── ShelfTab.qml
+│       │   │   ├── Tabs.qml
+│       │   │   └── Wrapper.qml
+│       │   └── launcher/
+│       │       ├── AppList.qml
+│       │       ├── Content.qml
+│       │       └── ContentList.qml
+│       └── services/
+│           └── Recorder.qml
+├── grub/
+│   └── evernight/             # 1366x768 Evernight HUD GRUB theme + build.py
 ├── local/
 │   └── applications/
 │       └── cyberchef.desktop
 ├── packages/
-│   ├── pkglist-official.txt   # 135 official pacman packages
-│   └── pkglist-aur.txt        # 30 AUR packages
+│   ├── pkglist-official.txt   # 136 official pacman packages
+│   └── pkglist-aur.txt        # 32 AUR packages
+├── scripts/
+│   └── showcase.sh            # Automated boot-to-lock showcase recorder
 ├── sddm/caelestia/
 │   ├── Main.qml
 │   ├── metadata.desktop
