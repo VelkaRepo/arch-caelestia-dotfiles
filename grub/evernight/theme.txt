@@ -4,7 +4,7 @@ title-text: ""
 desktop-image: "background.png"
 desktop-color: "#0e0a16"
 
-terminal-font: "JetBrainsMono Nerd Font Regular 16"
+terminal-font: "JetBrainsMono NF Regular 16"
 terminal-box: "terminal_box_*.png"
 terminal-left: "12%"
 terminal-top: "10%"
@@ -17,8 +17,8 @@ terminal-border: "10"
     top = 454
     width = 460
     height = 196
-    item_font = "JetBrainsMono Nerd Font Regular 16"
-    selected_item_font = "JetBrainsMonoNL Nerd Font SemiBold 16"
+    item_font = "JetBrainsMono NF Regular 16"
+    selected_item_font = "JetBrainsMono NF Bold 16"
     item_color = "#b8a7c4"
     selected_item_color = "#fff5fa"
     icon_width = 22
@@ -37,7 +37,7 @@ terminal-border: "10"
     top = 668
     width = 460
     height = 22
-    font = "JetBrainsMonoNL Nerd Font SemiBold 12"
+    font = "JetBrainsMono NF Bold 13"
     text_color = "#fff5fa"
     fg_color = "#fff5fa"
     text = "BOOTING IN %dS"

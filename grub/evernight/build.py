@@ -9,8 +9,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent
 W, H = 1366, 768
 
-FONT_REG = "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Regular.ttf"
-FONT_SB = "/usr/share/fonts/TTF/JetBrainsMonoNLNerdFont-SemiBold.ttf"
+FONT_REG = "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Medium.ttf"
+FONT_SB = "/usr/share/fonts/TTF/JetBrainsMonoNerdFont-Bold.ttf"
 
 DARK_BASE = (14, 10, 22)        # #0e0a16
 CRIMSON = (255, 46, 107)        # #ff2e6b
@@ -146,8 +146,8 @@ def build_select_slices() -> None:
 
 def build_progress_slices() -> None:
     h = 22
-    track_border = (*CRIMSON, 85)
-    track_fill = (*DARK_BASE, 175)
+    track_border = (*CRIMSON, 165)
+    track_fill = (*DARK_BASE, 235)
 
     tc = Image.new("RGBA", (16, h), track_fill)
     for x in range(16):
@@ -164,17 +164,23 @@ def build_progress_slices() -> None:
             im.putpixel((bx, y), track_border)
         save_slice(im, name)
 
-    hc = Image.new("RGBA", (16, h), (0, 0, 0, 0))
-    for y in range(1, h - 1):
-        t = (y - 1) / max(1, h - 3)
-        r = int(CRIMSON_DEEP[0] * (1 - t) + CRIMSON[0] * t)
-        g = int(CRIMSON_DEEP[1] * (1 - t) + CRIMSON[1] * t)
-        b = int(CRIMSON_DEEP[2] * (1 - t) + CRIMSON[2] * t)
-        for x in range(16):
-            hc.putpixel((x, y), (r, g, b, 235))
-    save_slice(hc, "progress_highlight_c.png")
-    save_slice(hc.crop((0, 0, 4, h)), "progress_highlight_w.png")
-    save_slice(hc.crop((0, 0, 4, h)), "progress_highlight_e.png")
+    hl_border = (*CRIMSON, 255)
+    hl_top = (255, 110, 152, 255)
+    hl_body = (214, 28, 86, 255)
+
+    for part, w in [("w", 4), ("c", 16), ("e", 4)]:
+        im = Image.new("RGBA", (w, h), hl_body)
+        for x in range(w):
+            im.putpixel((x, 0), hl_border)
+            im.putpixel((x, 1), hl_top)
+            im.putpixel((x, h - 1), hl_border)
+        if part == "w":
+            for y in range(h):
+                im.putpixel((0, y), hl_border)
+        elif part == "e":
+            for y in range(h):
+                im.putpixel((w - 1, y), hl_border)
+        save_slice(im, f"progress_highlight_{part}.png")
 
 
 def build_terminal_slices() -> None:
@@ -265,11 +271,11 @@ def build_fonts() -> None:
         (FONT_REG, 16, "jetbrains-mono-16.pf2"),
         (FONT_REG, 12, "jetbrains-mono-12.pf2"),
         (FONT_SB, 16, "jetbrains-mono-sb-16.pf2"),
-        (FONT_SB, 12, "jetbrains-mono-sb-12.pf2"),
+        (FONT_SB, 13, "jetbrains-mono-sb-12.pf2"),
     ]
     for src, size, out in jobs:
         subprocess.run(
-            ["grub-mkfont", "-s", str(size), "-o", str(ROOT / out), src],
+            ["grub-mkfont", "-a", "-s", str(size), "-o", str(ROOT / out), src],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
 
@@ -283,7 +289,7 @@ title-text: ""
 desktop-image: "background.png"
 desktop-color: "#0e0a16"
 
-terminal-font: "JetBrainsMono Nerd Font Regular 16"
+terminal-font: "JetBrainsMono NF Regular 16"
 terminal-box: "terminal_box_*.png"
 terminal-left: "12%"
 terminal-top: "10%"
@@ -296,8 +302,8 @@ terminal-border: "10"
     top = {my}
     width = {mw}
     height = {mh}
-    item_font = "JetBrainsMono Nerd Font Regular 16"
-    selected_item_font = "JetBrainsMonoNL Nerd Font SemiBold 16"
+    item_font = "JetBrainsMono NF Regular 16"
+    selected_item_font = "JetBrainsMono NF Bold 16"
     item_color = "#b8a7c4"
     selected_item_color = "#fff5fa"
     icon_width = 22
@@ -316,7 +322,7 @@ terminal-border: "10"
     top = {py}
     width = {pw}
     height = {ph}
-    font = "JetBrainsMonoNL Nerd Font SemiBold 12"
+    font = "JetBrainsMono NF Bold 13"
     text_color = "#fff5fa"
     fg_color = "#fff5fa"
     text = "BOOTING IN %dS"
@@ -330,7 +336,7 @@ def build_preview(bg: Image.Image) -> None:
     canvas = bg.copy()
     f_item = ImageFont.truetype(FONT_REG, 16)
     f_sel = ImageFont.truetype(FONT_SB, 16)
-    f_prog = ImageFont.truetype(FONT_SB, 12)
+    f_prog = ImageFont.truetype(FONT_SB, 13)
 
     mx, my, mw, _, ih, igap = MENU_GEOM
     px, py, pw, ph = PROG_GEOM
