@@ -15,6 +15,7 @@ ffuf-bin
 imhex-bin
 nuclei-bin
 papirus-folders
+plymouth-theme-lonely-git
 pwvucontrol
 python-oletools
 qtengine

@@ -75,6 +75,7 @@ pipewire-audio
 pipewire-jack
 pipewire-pulse
 playerctl
+plymouth
 polkit-gnome
 polkit-kde-agent
 poppler
@@ -90,10 +91,10 @@ python-pyqt6-webengine
 python-setuptools
 python-typing_extensions
 python-wheel
-qt5-wayland
 qt5ct
-qt6-wayland
+qt5-wayland
 qt6ct
+qt6-wayland
 remmina
 ripgrep
 rofi
