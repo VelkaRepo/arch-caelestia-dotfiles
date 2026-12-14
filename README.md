@@ -30,7 +30,8 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 - **Launcher Category Pills** — Single-row 7-pill filter (`All`, `Dev`, `Web`, `Media`, `Games`, `Sys`, `Sec`) in `modules/launcher/` with `Tab`/`Shift+Tab` cycling and auto-hide/reset on search.
 - **Dynamic System Theme Sync** — [`wallpaper-theme-hook.py`](config/caelestia/scripts/wallpaper-theme-hook.py) syncs Caelestia's active wallpaper palette across GTK (`adw-gtk3-dark`), Qt (`qt6ct`), and `Papirus-Dark` folder icons.
 - **Dynamic SDDM Greeter** — Custom Qt6/QML SDDM theme ([`sddm/caelestia/`](sddm/caelestia/)) synced with the active wallpaper palette, including a live Caps Lock indicator badge.
-- **Evernight GRUB Theme** — `1366×768` HSR Tactical HUD theme ([`grub/evernight/`](grub/evernight/)) generated via [`build.py`](grub/evernight/build.py) (`Pillow` + `grub-mkfont`).
+- **Evernight GRUB & Plymouth Boot** — `1366×768` HSR Tactical HUD GRUB theme ([`grub/evernight/`](grub/evernight/)) generated via [`build.py`](grub/evernight/build.py) (`Pillow` + `grub-mkfont`), paired with `plymouth-theme-lonely-git`.
+- **PipeWire Speaker DSP (`SEHDRA`)** — Native `filter-chain` convolver ([`config/pipewire/`](config/pipewire/)) using the HP 14-dk0xxx (`Realtek ALC236`) Windows APO IR ([`personal-pipewire-dsp`](https://github.com/VelkaRepo/personal-pipewire-dsp)), locked to `alsa_output.pci-0000_03_00.6.analog-stereo`.
 - **Interactive Keybinds Cheat Sheet** — Searchable Fuzzel keybind overlay ([`keybinds-cheatsheet.py`](config/caelestia/scripts/keybinds-cheatsheet.py)) bound to `Super + /`.
 - **Automated Showcase Recorder** — Deterministic boot-to-lock desktop demo script ([`scripts/showcase.sh`](scripts/showcase.sh)) using `gpu-screen-recorder`, `wtype`, and `ffmpeg`.
 - **1366×768 Hyprland Lua Rules** — Proportional floating rules in [`hypr-user.lua`](config/caelestia/hypr-user.lua) for Steam sub-windows, audio/system utilities (`pavucontrol`, `nm-connection-editor`, `blueman-manager`, `qt6ct`), file pickers/portals/`zenity`, `polkit-gnome`, `satty`, `cmd-unmask`, calculators, and browser Picture-in-Picture.
@@ -72,6 +73,11 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 │   │   ├── shell-tokens.json
 │   │   ├── shell.json
 │   │   └── user-config.fish
+│   ├── pipewire/
+│   │   ├── ir/
+│   │   │   └── hp_14dk0xxx_sehdra_speaker_48k_norm.wav
+│   │   └── pipewire.conf.d/
+│   │       └── 99-hp-14dk0xxx-speaker-convolver.conf
 │   └── quickshell-caelestia/
 │       ├── modules/
 │       │   ├── dashboard/
@@ -91,8 +97,8 @@ Personal desktop overlay built on [Caelestia Shell](https://github.com/caelestia
 │   └── applications/
 │       └── cyberchef.desktop
 ├── packages/
-│   ├── pkglist-official.txt   # 136 official pacman packages
-│   └── pkglist-aur.txt        # 32 AUR packages
+│   ├── pkglist-official.txt   # 137 official pacman packages
+│   └── pkglist-aur.txt        # 33 AUR packages
 ├── scripts/
 │   └── showcase.sh            # Automated boot-to-lock showcase recorder
 ├── sddm/caelestia/
