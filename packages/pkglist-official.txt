@@ -15,6 +15,9 @@ cliphist
 code
 curl
 direnv
+docker
+docker-buildx
+docker-compose
 efibootmgr
 eza
 fastfetch
