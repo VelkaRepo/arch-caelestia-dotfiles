@@ -6,13 +6,14 @@ BACKUP_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-backup/$(date +%Y%m%
 MODE="apply"
 
 usage() {
-  echo "Usage: ./sync.sh [--dry-run|-n | --status|-s]"
+  echo "Usage: ./sync.sh [--dry-run|-n | --status|-s | --rebuild-caelestia]"
 }
 
 case "${1:-}" in
   "") ;;
   -n|--dry-run) MODE="dry-run" ;;
   -s|--status) MODE="status" ;;
+  --rebuild-caelestia) MODE="rebuild-caelestia" ;;
   -h|--help) usage; exit 0 ;;
   *) usage >&2; exit 2 ;;
 esac
@@ -70,6 +71,37 @@ sync_pair() {
     fi
   done < <(find "$src_root" -type f -print0 | sort -z)
 }
+
+rebuild_caelestia_overlay() {
+  local sys_root="/etc/xdg/quickshell/caelestia"
+  local dst_root="$HOME/.config/quickshell/caelestia"
+  local src rel dst
+
+  [ -d "$sys_root" ] || { echo "Missing upstream dir: $sys_root" >&2; exit 1; }
+
+  if [ -e "$dst_root" ] || [ -L "$dst_root" ]; then
+    local bak="$BACKUP_ROOT/quickshell-caelestia"
+    echo "BACKUP  $dst_root -> $bak"
+    mkdir -p "$(dirname "$bak")"
+    mv "$dst_root" "$bak"
+  fi
+
+  mkdir -p "$dst_root"
+  while IFS= read -r -d '' src; do
+    rel="${src#"$sys_root/"}"
+    dst="$dst_root/$rel"
+    mkdir -p "$(dirname "$dst")"
+    ln -s "$src" "$dst"
+  done < <(find "$sys_root" -type f -print0 | sort -z)
+  echo "OVERLAY $dst_root -> $sys_root"
+}
+
+if [ "$MODE" = "rebuild-caelestia" ]; then
+  rebuild_caelestia_overlay
+  MODE="apply"
+  sync_pair "$REPO_DIR/config/quickshell-caelestia" "$HOME/.config/quickshell/caelestia"
+  exit 0
+fi
 
 sync_pair "$REPO_DIR/config/caelestia" "$HOME/.config/caelestia"
 sync_pair "$REPO_DIR/config/quickshell-caelestia" "$HOME/.config/quickshell/caelestia"

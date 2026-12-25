@@ -155,6 +155,28 @@ caelestia shell -r
 
 ---
 
+## Emergency Recovery (After Caelestia Upgrade)
+
+`~/.config/quickshell/caelestia/` is a per-file symlink overlay over `/etc/xdg/quickshell/caelestia/` plus the customized files in `config/quickshell-caelestia/`. If `caelestia-shell` fails to load after `yay -Syu`:
+
+```bash
+# 1. Check the exact QML error
+qs log -c caelestia
+
+# 2. Rebuild symlinks against updated /etc/xdg/quickshell/caelestia/ (auto-backs up old dir)
+~/dotfiles/sync.sh --rebuild-caelestia
+
+# 3. Restart the shell
+qs kill -c caelestia; caelestia shell -d
+
+# 4. Fallback: boot pure upstream (bypass all custom QML overrides)
+mv ~/.config/quickshell/caelestia ~/.config/quickshell/caelestia.off
+qs kill -c caelestia; caelestia shell -d
+# Restore later with: ~/dotfiles/sync.sh --rebuild-caelestia
+```
+
+---
+
 ## Credits
 
 - Base shell and desktop architecture by [Caelestia Dots](https://github.com/caelestia-dots) ([Caelestia Shell](https://github.com/caelestia-dots/shell)).
